@@ -35,83 +35,121 @@ st.set_page_config(
 
 st.markdown("""
 <style>
+    * {
+        color: #1a1a1a !important;
+    }
+    
     .main-header {
         font-size: 2.5rem;
         font-weight: 700;
-        color: #1E88E5;
+        color: #1E88E5 !important;
         margin-bottom: 0.5rem;
     }
+    
     .sub-header {
         font-size: 1.2rem;
-        color: #666;
+        color: #666 !important;
         margin-bottom: 1rem;
     }
+    
     .stButton>button {
         width: 100%;
     }
+    
     .code-block {
         background-color: #1e1e1e;
         border-radius: 8px;
         padding: 1rem;
+        color: #e0e0e0 !important;
     }
+    
     .section-header {
         background: linear-gradient(90deg, #1E88E5 0%, #1565C0 100%);
-        color: white;
+        color: white !important;
         padding: 0.5rem 1rem;
         border-radius: 4px;
         margin: 1rem 0 0.5rem 0;
         font-weight: 600;
     }
+    
     .warning-box {
         background-color: #FFF3E0;
         border-left: 4px solid #FF9800;
         padding: 1rem;
         margin: 0.5rem 0;
         border-radius: 0 4px 4px 0;
+        color: #333 !important;
     }
+    
     .safety-box {
         background-color: #FFEBEE;
         border-left: 4px solid #F44336;
         padding: 1rem;
         margin: 0.5rem 0;
         border-radius: 0 4px 4px 0;
+        color: #333 !important;
     }
+    
     .success-box {
         background-color: #E8F5E9;
         border-left: 4px solid #4CAF50;
         padding: 1rem;
         margin: 0.5rem 0;
         border-radius: 0 4px 4px 0;
+        color: #333 !important;
     }
+    
     div[data-testid="stChatMessage"] {
-        background-color: #f8f9fa;
+        background-color: #f8f9fa !important;
         border-radius: 10px;
         padding: 0.5rem;
         margin: 0.5rem 0;
+        color: #1a1a1a !important;
     }
+    
+    div[data-testid="stChatMessage"] * {
+        color: #1a1a1a !important;
+    }
+    
     .template-card {
         background: linear-gradient(135deg, #f5f7fa 0%, #e4e8ec 100%);
         border-radius: 10px;
         padding: 1rem;
         margin: 0.5rem 0;
         border: 1px solid #e0e0e0;
+        color: #333 !important;
     }
+    
     .template-icon {
         font-size: 2rem;
         margin-bottom: 0.5rem;
     }
+    
     .bom-table {
         width: 100%;
         border-collapse: collapse;
     }
+    
     .bom-table th, .bom-table td {
         border: 1px solid #ddd;
         padding: 8px;
         text-align: left;
+        color: #1a1a1a !important;
     }
+    
     .bom-table th {
         background-color: #1E88E5;
-        color: white;
+        color: white !important;
+    }
+    
+    p, h1, h2, h3, h4, h5, h6, li, a, span, label, div {
+        color: #1a1a1a !important;
+    }
+    
+    pre, code {
+        background-color: #f5f5f5 !important;
+        color: #1a1a1a !important;
+        border: 1px solid #ddd;
     }
 </style>
 """, unsafe_allow_html=True)
@@ -330,7 +368,7 @@ def parse_and_display_response(response: str, save_to_db: bool = False,
     elif error:
         st.warning(f"Could not render schematic: {error}")
     
-    st.markdown(response)
+    st.markdown(f'<div style="color: #1a1a1a; background-color: white; padding: 1rem; border-radius: 8px;">{response}</div>', unsafe_allow_html=True)
     
     bom_items = parse_bom_from_response(response)
     if bom_items:
