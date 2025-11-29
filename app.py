@@ -10,7 +10,6 @@ import os
 
 from config import APP_TITLE, APP_SUBTITLE, APP_DESCRIPTION
 from openrouter_client import get_client
-from schemdraw_utils import generate_schematic_from_response, execute_schemdraw_code_svg
 
 try:
     from database import (
@@ -108,8 +107,6 @@ def init_session_state():
         st.session_state.messages = []
     if "client" not in st.session_state:
         st.session_state.client = get_client()
-    if "generated_schematics" not in st.session_state:
-        st.session_state.generated_schematics = []
     if "current_project_id" not in st.session_state:
         st.session_state.current_project_id = None
     if "current_conversation_id" not in st.session_state:
@@ -133,28 +130,6 @@ def initialize_database():
             st.error(f"Database initialization error: {e}")
 
 
-def remove_schemdraw_code_from_response(response: str) -> str:
-    """Remove all schemdraw code blocks from response for clean display."""
-    # Remove all code blocks that contain schemdraw imports
-    response = re.sub(r'```(?:python)?.*?import schemdraw.*?```', '', response, flags=re.DOTALL | re.IGNORECASE)
-    response = re.sub(r'```(?:python)?.*?from schemdraw.*?```', '', response, flags=re.DOTALL | re.IGNORECASE)
-    
-    # Remove schemdraw code sections with headers
-    response = re.sub(r'(?:SCHEMDRAW|Schemdraw|schemdraw)\s*(?:CODE|Code|code)[:\s]*\n+```.*?```', '', response, flags=re.DOTALL | re.IGNORECASE)
-    response = re.sub(r'(?:SCHEMDRAW|Schemdraw|schemdraw)\s*(?:Python|python|Code|CODE)[:\s]*\n+```.*?```', '', response, flags=re.DOTALL | re.IGNORECASE)
-    
-    # Remove any remaining python code blocks with import statements
-    response = re.sub(r'```python\s*\n.*?import .*?```', '', response, flags=re.DOTALL | re.IGNORECASE)
-    
-    # Remove lines mentioning code generation or execution
-    response = re.sub(r'^.*?(?:schemdraw|draw the circuit|generate.*?code).*?$\n?', '', response, flags=re.MULTILINE | re.IGNORECASE)
-    
-    # Clean up extra whitespace and empty lines
-    response = re.sub(r'\n\n\n+', '\n\n', response)
-    response = re.sub(r'\n\s*\n\s*\n', '\n\n', response)
-    response = response.strip()
-    
-    return response
 
 
 def parse_bom_from_response(response: str) -> list:
@@ -296,56 +271,9 @@ def parse_and_display_response(response: str, save_to_db: bool = False,
                                conversation_id: int = None, message_id: int = None):
     """
     Parse the AI response and display it with proper formatting.
-    Also handles Schemdraw code execution and BOM parsing.
+    Handles BOM parsing and cost estimation.
     """
-    image_data, code_used, error = generate_schematic_from_response(response)
-    
-    if image_data:
-        st.markdown('<div style="margin: 20px 0;"><h3 style="color: #1E88E5;">⚡ Circuit Schematic</h3></div>', unsafe_allow_html=True)
-        st.image(image_data, use_container_width=True)
-        st.session_state.generated_schematics.append({
-            'png': image_data,
-            'code': code_used
-        })
-        
-        col1, col2 = st.columns(2)
-        
-        with col1:
-            st.download_button(
-                label="📥 Download PNG",
-                data=image_data,
-                file_name="schematic.png",
-                mime="image/png",
-                key=f"png_download_{len(st.session_state.generated_schematics)}"
-            )
-        
-        with col2:
-            if code_used:
-                svg_data, svg_error = execute_schemdraw_code_svg(code_used)
-                if svg_data:
-                    st.download_button(
-                        label="📥 Download SVG",
-                        data=svg_data,
-                        file_name="schematic.svg",
-                        mime="image/svg+xml",
-                        key=f"svg_download_{len(st.session_state.generated_schematics)}"
-                    )
-        
-        st.divider()
-        
-        if save_to_db and DB_AVAILABLE and conversation_id and message_id:
-            try:
-                save_schematic(conversation_id, message_id, code_used, image_data, 'png')
-            except Exception as e:
-                pass
-                
-    elif error:
-        st.warning(f"Could not render schematic: {error}")
-    
-    # Remove schemdraw code from display
-    cleaned_response = remove_schemdraw_code_from_response(response)
-    
-    st.markdown(f'<div class="response-box">{cleaned_response}</div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="response-box">{response}</div>', unsafe_allow_html=True)
     
     bom_items = parse_bom_from_response(response)
     if bom_items:
