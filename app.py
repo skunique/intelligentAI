@@ -36,13 +36,17 @@ st.markdown("""
 <style>
     * { color: #1a1a1a !important; }
     
+    body { background-color: #ffffff !important; }
+    .main-content { background-color: #ffffff !important; }
+    
+    .stApp { background-color: #ffffff !important; }
+    
     .main-header {
-        font-size: 3rem; font-weight: 800; background: linear-gradient(135deg, #1E88E5, #0D47A1);
-        -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
-        margin: 30px 0 10px 0; text-align: center;
+        font-size: 3rem; font-weight: 800; color: #1E88E5 !important;
+        margin: 20px 0 10px 0; text-align: center;
     }
     
-    .sub-header { font-size: 1.3rem; color: #555 !important; text-align: center; margin-bottom: 30px; font-weight: 500; }
+    .sub-header { font-size: 1.3rem; color: #555 !important; text-align: center; margin-bottom: 20px; font-weight: 500; }
     
     .stButton>button { 
         background: linear-gradient(90deg, #1E88E5, #1565C0) !important; color: white !important; 
@@ -55,46 +59,63 @@ st.markdown("""
     }
     
     .response-box {
-        background: linear-gradient(135deg, #ffffff 0%, #f5f7fa 100%); padding: 25px !important; 
-        border-radius: 12px; border-left: 5px solid #1E88E5; margin: 20px 0; 
-        box-shadow: 0 2px 8px rgba(0,0,0,0.08) !important; line-height: 1.7;
+        background: #ffffff !important; padding: 20px !important; 
+        border-radius: 8px; border-left: 5px solid #1E88E5; margin: 15px 0; 
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1) !important; line-height: 1.8;
+        color: #1a1a1a !important;
     }
+    
+    .response-box p { color: #1a1a1a !important; }
+    .response-box li { color: #1a1a1a !important; }
+    .response-box h1, .response-box h2, .response-box h3, .response-box h4 { color: #0D47A1 !important; }
     
     div[data-testid="stChatMessage"] {
-        background: linear-gradient(135deg, #f5f7fa 0%, #e8ecf1 100%) !important; 
-        border-radius: 12px !important; padding: 16px !important; margin: 12px 0 !important;
-        border-left: 4px solid #1E88E5; box-shadow: 0 2px 6px rgba(0,0,0,0.06) !important;
+        background: #f8f9fa !important; 
+        border-radius: 8px !important; padding: 12px !important; margin: 8px 0 !important;
+        border-left: 3px solid #1E88E5; color: #1a1a1a !important;
     }
     
-    h1 { color: #1E88E5 !important; font-size: 2rem !important; margin-top: 30px !important; font-weight: 700 !important; }
-    h2 { color: #1E88E5 !important; font-size: 1.7rem !important; margin-top: 25px !important; font-weight: 700 !important; }
-    h3 { color: #0D47A1 !important; font-size: 1.4rem !important; margin-top: 20px !important; font-weight: 700 !important; }
+    div[data-testid="stChatMessage"] * { color: #1a1a1a !important; }
+    
+    h1 { color: #1E88E5 !important; font-size: 2.2rem !important; margin-top: 20px !important; font-weight: 700 !important; }
+    h2 { color: #0D47A1 !important; font-size: 1.8rem !important; margin-top: 18px !important; font-weight: 700 !important; }
+    h3 { color: #0D47A1 !important; font-size: 1.4rem !important; margin-top: 15px !important; font-weight: 700 !important; }
+    h4 { color: #1E88E5 !important; font-size: 1.1rem !important; font-weight: 700 !important; }
+    
+    p { color: #1a1a1a !important; font-size: 1rem !important; }
+    li { color: #1a1a1a !important; font-size: 1rem !important; }
     
     .warning-box { background: #FFF3E0 !important; border-left: 5px solid #FF9800; padding: 16px; border-radius: 8px; color: #333 !important; }
     .safety-box { background: #FFEBEE !important; border-left: 5px solid #F44336; padding: 16px; border-radius: 8px; color: #333 !important; }
     .success-box { background: #E8F5E9 !important; border-left: 5px solid #4CAF50; padding: 16px; border-radius: 8px; color: #333 !important; }
     
     pre { 
-        background-color: #272822 !important; color: #f8f8f2 !important; padding: 16px !important; 
-        border-radius: 8px; border-left: 4px solid #1E88E5; overflow-x: auto;
+        background-color: #f5f5f5 !important; color: #1a1a1a !important; padding: 16px !important; 
+        border-radius: 6px; border: 1px solid #ddd; border-left: 4px solid #1E88E5; overflow-x: auto;
+        margin: 10px 0;
     }
     
     code { 
         background-color: #f0f0f0 !important; color: #d32f2f !important; 
-        padding: 2px 6px; border-radius: 4px; font-family: 'Courier New', monospace;
+        padding: 2px 6px; border-radius: 3px; font-family: 'Courier New', monospace; font-size: 0.95rem;
     }
     
-    .stExpander { background: linear-gradient(135deg, #f5f7fa 0%, #ffffff 100%); border-radius: 8px !important; }
+    pre code {
+        background-color: transparent !important; color: #1a1a1a !important; padding: 0; border-radius: 0;
+    }
+    
+    .stExpander { border: 1px solid #ddd; border-radius: 6px !important; }
     
     a { color: #1E88E5 !important; text-decoration: none; font-weight: 600; }
     a:hover { color: #0D47A1 !important; text-decoration: underline; }
     
-    .sidebar .stMarkdown { padding: 15px; }
-    .sidebar .stButton > button { width: 100% !important; margin: 8px 0; }
+    [data-testid="stSidebar"] { background-color: #f8f9fa !important; }
+    .stSidebar [data-testid="stMarkdownContainer"] { color: #1a1a1a !important; }
+    [data-testid="stSidebar"] * { color: #1a1a1a !important; }
     
-    table { border-collapse: collapse; width: 100%; margin: 20px 0; }
-    th { background: linear-gradient(90deg, #1E88E5, #1565C0) !important; color: white !important; padding: 14px; text-align: left; font-weight: 600; }
-    td { padding: 12px; border-bottom: 1px solid #e0e0e0; color: #1a1a1a !important; }
+    table { border-collapse: collapse; width: 100%; margin: 20px 0; background-color: white; }
+    th { background: linear-gradient(90deg, #1E88E5, #1565C0) !important; color: white !important; padding: 12px; text-align: left; font-weight: 600; }
+    td { padding: 10px 12px; border-bottom: 1px solid #e0e0e0; color: #1a1a1a !important; background: white; }
     tr:hover { background-color: #f5f7fa !important; }
 </style>
 """, unsafe_allow_html=True)
