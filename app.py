@@ -35,124 +35,71 @@ st.set_page_config(
 
 st.markdown("""
 <style>
-    * {
-        color: #1a1a1a !important;
-    }
+    * { color: #1a1a1a !important; }
     
     .main-header {
-        font-size: 2.5rem;
-        font-weight: 700;
-        color: #1E88E5 !important;
-        margin-bottom: 0.5rem;
+        font-size: 3rem; font-weight: 800; background: linear-gradient(135deg, #1E88E5, #0D47A1);
+        -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+        margin: 30px 0 10px 0; text-align: center;
     }
     
-    .sub-header {
-        font-size: 1.2rem;
-        color: #666 !important;
-        margin-bottom: 1rem;
+    .sub-header { font-size: 1.3rem; color: #555 !important; text-align: center; margin-bottom: 30px; font-weight: 500; }
+    
+    .stButton>button { 
+        background: linear-gradient(90deg, #1E88E5, #1565C0) !important; color: white !important; 
+        font-weight: 600; border-radius: 8px !important; padding: 12px !important; border: none !important;
     }
     
-    .stButton>button {
-        width: 100%;
+    .stButton>button:hover { 
+        background: linear-gradient(90deg, #1565C0, #0D47A1) !important; transform: translateY(-2px); 
+        box-shadow: 0 4px 12px rgba(30, 136, 229, 0.4) !important;
     }
     
-    .code-block {
-        background-color: #1e1e1e;
-        border-radius: 8px;
-        padding: 1rem;
-        color: #e0e0e0 !important;
-    }
-    
-    .section-header {
-        background: linear-gradient(90deg, #1E88E5 0%, #1565C0 100%);
-        color: white !important;
-        padding: 0.5rem 1rem;
-        border-radius: 4px;
-        margin: 1rem 0 0.5rem 0;
-        font-weight: 600;
-    }
-    
-    .warning-box {
-        background-color: #FFF3E0;
-        border-left: 4px solid #FF9800;
-        padding: 1rem;
-        margin: 0.5rem 0;
-        border-radius: 0 4px 4px 0;
-        color: #333 !important;
-    }
-    
-    .safety-box {
-        background-color: #FFEBEE;
-        border-left: 4px solid #F44336;
-        padding: 1rem;
-        margin: 0.5rem 0;
-        border-radius: 0 4px 4px 0;
-        color: #333 !important;
-    }
-    
-    .success-box {
-        background-color: #E8F5E9;
-        border-left: 4px solid #4CAF50;
-        padding: 1rem;
-        margin: 0.5rem 0;
-        border-radius: 0 4px 4px 0;
-        color: #333 !important;
+    .response-box {
+        background: linear-gradient(135deg, #ffffff 0%, #f5f7fa 100%); padding: 25px !important; 
+        border-radius: 12px; border-left: 5px solid #1E88E5; margin: 20px 0; 
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08) !important; line-height: 1.7;
     }
     
     div[data-testid="stChatMessage"] {
-        background-color: #f8f9fa !important;
-        border-radius: 10px;
-        padding: 0.5rem;
-        margin: 0.5rem 0;
-        color: #1a1a1a !important;
+        background: linear-gradient(135deg, #f5f7fa 0%, #e8ecf1 100%) !important; 
+        border-radius: 12px !important; padding: 16px !important; margin: 12px 0 !important;
+        border-left: 4px solid #1E88E5; box-shadow: 0 2px 6px rgba(0,0,0,0.06) !important;
     }
     
-    div[data-testid="stChatMessage"] * {
-        color: #1a1a1a !important;
+    h1 { color: #1E88E5 !important; font-size: 2rem !important; margin-top: 30px !important; font-weight: 700 !important; }
+    h2 { color: #1E88E5 !important; font-size: 1.7rem !important; margin-top: 25px !important; font-weight: 700 !important; }
+    h3 { color: #0D47A1 !important; font-size: 1.4rem !important; margin-top: 20px !important; font-weight: 700 !important; }
+    
+    .warning-box { background: #FFF3E0 !important; border-left: 5px solid #FF9800; padding: 16px; border-radius: 8px; color: #333 !important; }
+    .safety-box { background: #FFEBEE !important; border-left: 5px solid #F44336; padding: 16px; border-radius: 8px; color: #333 !important; }
+    .success-box { background: #E8F5E9 !important; border-left: 5px solid #4CAF50; padding: 16px; border-radius: 8px; color: #333 !important; }
+    
+    pre { 
+        background-color: #272822 !important; color: #f8f8f2 !important; padding: 16px !important; 
+        border-radius: 8px; border-left: 4px solid #1E88E5; overflow-x: auto;
     }
     
-    .template-card {
-        background: linear-gradient(135deg, #f5f7fa 0%, #e4e8ec 100%);
-        border-radius: 10px;
-        padding: 1rem;
-        margin: 0.5rem 0;
-        border: 1px solid #e0e0e0;
-        color: #333 !important;
+    code { 
+        background-color: #f0f0f0 !important; color: #d32f2f !important; 
+        padding: 2px 6px; border-radius: 4px; font-family: 'Courier New', monospace;
     }
     
-    .template-icon {
-        font-size: 2rem;
-        margin-bottom: 0.5rem;
-    }
+    .stExpander { background: linear-gradient(135deg, #f5f7fa 0%, #ffffff 100%); border-radius: 8px !important; }
     
-    .bom-table {
-        width: 100%;
-        border-collapse: collapse;
-    }
+    a { color: #1E88E5 !important; text-decoration: none; font-weight: 600; }
+    a:hover { color: #0D47A1 !important; text-decoration: underline; }
     
-    .bom-table th, .bom-table td {
-        border: 1px solid #ddd;
-        padding: 8px;
-        text-align: left;
-        color: #1a1a1a !important;
-    }
+    .sidebar .stMarkdown { padding: 15px; }
+    .sidebar .stButton > button { width: 100% !important; margin: 8px 0; }
     
-    .bom-table th {
-        background-color: #1E88E5;
-        color: white !important;
-    }
-    
-    p, h1, h2, h3, h4, h5, h6, li, a, span, label, div {
-        color: #1a1a1a !important;
-    }
-    
-    pre, code {
-        background-color: #f5f5f5 !important;
-        color: #1a1a1a !important;
-        border: 1px solid #ddd;
-    }
+    table { border-collapse: collapse; width: 100%; margin: 20px 0; }
+    th { background: linear-gradient(90deg, #1E88E5, #1565C0) !important; color: white !important; padding: 14px; text-align: left; font-weight: 600; }
+    td { padding: 12px; border-bottom: 1px solid #e0e0e0; color: #1a1a1a !important; }
+    tr:hover { background-color: #f5f7fa !important; }
 </style>
 """, unsafe_allow_html=True)
+
 
 
 def init_session_state():
@@ -184,6 +131,18 @@ def initialize_database():
             st.session_state.db_initialized = True
         except Exception as e:
             st.error(f"Database initialization error: {e}")
+
+
+def remove_schemdraw_code_from_response(response: str) -> str:
+    """Remove schemdraw code blocks from response for clean display."""
+    # Remove schemdraw code blocks
+    response = re.sub(r'```python\s*\n.*?import schemdraw.*?```', '', response, flags=re.DOTALL | re.IGNORECASE)
+    response = re.sub(r'```\s*\n.*?import schemdraw.*?```', '', response, flags=re.DOTALL | re.IGNORECASE)
+    response = re.sub(r'SCHEMDRAW CODE[:\s]*\n```.*?```', '', response, flags=re.DOTALL | re.IGNORECASE)
+    
+    # Clean up extra whitespace
+    response = re.sub(r'\n\n\n+', '\n\n', response).strip()
+    return response
 
 
 def parse_bom_from_response(response: str) -> list:
@@ -330,7 +289,8 @@ def parse_and_display_response(response: str, save_to_db: bool = False,
     image_data, code_used, error = generate_schematic_from_response(response)
     
     if image_data:
-        st.image(image_data, caption="Generated Circuit Schematic", use_container_width=True)
+        st.markdown('<div style="margin: 20px 0;"><h3 style="color: #1E88E5;">⚡ Circuit Schematic</h3></div>', unsafe_allow_html=True)
+        st.image(image_data, use_container_width=True)
         st.session_state.generated_schematics.append({
             'png': image_data,
             'code': code_used
@@ -340,7 +300,7 @@ def parse_and_display_response(response: str, save_to_db: bool = False,
         
         with col1:
             st.download_button(
-                label="Download PNG",
+                label="📥 Download PNG",
                 data=image_data,
                 file_name="schematic.png",
                 mime="image/png",
@@ -352,12 +312,14 @@ def parse_and_display_response(response: str, save_to_db: bool = False,
                 svg_data, svg_error = execute_schemdraw_code_svg(code_used)
                 if svg_data:
                     st.download_button(
-                        label="Download SVG",
+                        label="📥 Download SVG",
                         data=svg_data,
                         file_name="schematic.svg",
                         mime="image/svg+xml",
                         key=f"svg_download_{len(st.session_state.generated_schematics)}"
                     )
+        
+        st.divider()
         
         if save_to_db and DB_AVAILABLE and conversation_id and message_id:
             try:
@@ -368,12 +330,15 @@ def parse_and_display_response(response: str, save_to_db: bool = False,
     elif error:
         st.warning(f"Could not render schematic: {error}")
     
-    st.markdown(f'<div style="color: #1a1a1a; background-color: white; padding: 1rem; border-radius: 8px;">{response}</div>', unsafe_allow_html=True)
+    # Remove schemdraw code from display
+    cleaned_response = remove_schemdraw_code_from_response(response)
+    
+    st.markdown(f'<div class="response-box">{cleaned_response}</div>', unsafe_allow_html=True)
     
     bom_items = parse_bom_from_response(response)
     if bom_items:
-        with st.expander("View BOM Cost Estimate", expanded=False):
-            display_bom_table(bom_items)
+        st.markdown('<h3 style="color: #1E88E5; margin-top: 20px;">💰 Bill of Materials (BOM)</h3>', unsafe_allow_html=True)
+        display_bom_table(bom_items)
 
 
 def render_template_browser():
