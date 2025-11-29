@@ -313,6 +313,107 @@ def generate_schematic_from_response(response_text: str) -> Tuple[Optional[bytes
     return image_data, code, error
 
 
+def execute_schemdraw_code_svg(code: str) -> Tuple[Optional[str], Optional[str]]:
+    """
+    Execute validated Schemdraw code and return SVG data.
+    
+    Args:
+        code: The Schemdraw Python code to execute
+        
+    Returns:
+        Tuple of (svg_data, error_message)
+        - svg_data: SVG string if successful, None otherwise
+        - error_message: Error description if failed, None otherwise
+    """
+    if not code:
+        return None, "No Schemdraw code provided"
+    
+    is_safe, error = validate_code_security(code)
+    if not is_safe:
+        return None, f"Security validation failed: {error}"
+    
+    modified_code = code
+    
+    save_patterns = [
+        r'd\.save\([\'"][^\'"]+[\'"]\)',
+        r'drawing\.save\([\'"][^\'"]+[\'"]\)',
+    ]
+    
+    for pattern in save_patterns:
+        modified_code = re.sub(pattern, '', modified_code)
+    
+    modified_code = modified_code.replace('plt.show()', '')
+    modified_code = modified_code.replace('.show()', '')
+    
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    import schemdraw
+    from schemdraw import elements as elm
+    
+    with tempfile.TemporaryDirectory() as tmpdir:
+        output_file = os.path.join(tmpdir, 'schematic.svg')
+        
+        restricted_builtins = {
+            'True': True,
+            'False': False,
+            'None': None,
+            'int': int,
+            'float': float,
+            'str': str,
+            'range': range,
+            'len': len,
+            'abs': abs,
+            'min': min,
+            'max': max,
+            'round': round,
+            'print': lambda *args, **kwargs: None,
+            'list': list,
+            'tuple': tuple,
+            'dict': dict,
+        }
+        
+        safe_globals = {
+            '__builtins__': restricted_builtins,
+            'matplotlib': matplotlib,
+            'plt': plt,
+            'schemdraw': schemdraw,
+            'elm': elm,
+            'elements': elm,
+            '_output_file': output_file,
+        }
+        
+        wrapper_code = f'''
+{modified_code}
+
+if 'd' in dir():
+    d.save(_output_file)
+elif 'drawing' in dir():
+    drawing.save(_output_file)
+'''
+        
+        try:
+            local_vars = {}
+            exec(wrapper_code, safe_globals, local_vars)
+            
+            if os.path.exists(output_file):
+                with open(output_file, 'r') as f:
+                    svg_data = f.read()
+                return svg_data, None
+            else:
+                return None, "Schemdraw code executed but no SVG was generated."
+                
+        except SyntaxError as e:
+            return None, f"Syntax error in Schemdraw code: {str(e)}"
+        except ImportError as e:
+            return None, f"Import error: {str(e)}"
+        except NameError as e:
+            return None, f"Name error: {str(e)}"
+        except Exception as e:
+            error_msg = str(e)
+            return None, f"Error executing Schemdraw code: {error_msg}"
+
+
 def create_simple_led_circuit() -> bytes:
     """
     Create a simple LED circuit diagram for testing.
