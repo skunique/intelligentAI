@@ -4,7 +4,7 @@ Handles communication with the Qwen3 Coder model via OpenRouter.
 """
 
 import httpx
-from typing import Generator, Optional
+from typing import Generator, Optional, List, Dict, Any
 import json
 from config import OPENROUTER_API_KEY, OPENROUTER_API_URL, MODEL_NAME, SYSTEM_PROMPT
 
@@ -31,7 +31,7 @@ class OpenRouterClient:
             "X-Title": "INTELLICT AI"
         }
     
-    def _build_messages(self, user_message: str, conversation_history: list = None) -> list:
+    def _build_messages(self, user_message: str, conversation_history: Optional[List[Dict[str, Any]]] = None) -> List[Dict[str, Any]]:
         """Build messages array for API request."""
         messages = [{"role": "system", "content": self.system_prompt}]
         
@@ -41,7 +41,7 @@ class OpenRouterClient:
         messages.append({"role": "user", "content": user_message})
         return messages
     
-    def chat(self, user_message: str, conversation_history: list = None) -> str:
+    def chat(self, user_message: str, conversation_history: Optional[List[Dict[str, Any]]] = None) -> str:
         """
         Send a message and get a response (non-streaming).
         
@@ -91,7 +91,7 @@ class OpenRouterClient:
         except Exception as e:
             return f"Error: {str(e)}"
     
-    def chat_stream(self, user_message: str, conversation_history: list = None) -> Generator[str, None, None]:
+    def chat_stream(self, user_message: str, conversation_history: Optional[List[Dict[str, Any]]] = None) -> Generator[str, None, None]:
         """
         Send a message and stream the response.
         
