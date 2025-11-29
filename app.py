@@ -134,14 +134,26 @@ def initialize_database():
 
 
 def remove_schemdraw_code_from_response(response: str) -> str:
-    """Remove schemdraw code blocks from response for clean display."""
-    # Remove schemdraw code blocks
-    response = re.sub(r'```python\s*\n.*?import schemdraw.*?```', '', response, flags=re.DOTALL | re.IGNORECASE)
-    response = re.sub(r'```\s*\n.*?import schemdraw.*?```', '', response, flags=re.DOTALL | re.IGNORECASE)
-    response = re.sub(r'SCHEMDRAW CODE[:\s]*\n```.*?```', '', response, flags=re.DOTALL | re.IGNORECASE)
+    """Remove all schemdraw code blocks from response for clean display."""
+    # Remove all code blocks that contain schemdraw imports
+    response = re.sub(r'```(?:python)?.*?import schemdraw.*?```', '', response, flags=re.DOTALL | re.IGNORECASE)
+    response = re.sub(r'```(?:python)?.*?from schemdraw.*?```', '', response, flags=re.DOTALL | re.IGNORECASE)
     
-    # Clean up extra whitespace
-    response = re.sub(r'\n\n\n+', '\n\n', response).strip()
+    # Remove schemdraw code sections with headers
+    response = re.sub(r'(?:SCHEMDRAW|Schemdraw|schemdraw)\s*(?:CODE|Code|code)[:\s]*\n+```.*?```', '', response, flags=re.DOTALL | re.IGNORECASE)
+    response = re.sub(r'(?:SCHEMDRAW|Schemdraw|schemdraw)\s*(?:Python|python|Code|CODE)[:\s]*\n+```.*?```', '', response, flags=re.DOTALL | re.IGNORECASE)
+    
+    # Remove any remaining python code blocks with import statements
+    response = re.sub(r'```python\s*\n.*?import .*?```', '', response, flags=re.DOTALL | re.IGNORECASE)
+    
+    # Remove lines mentioning code generation or execution
+    response = re.sub(r'^.*?(?:schemdraw|draw the circuit|generate.*?code).*?$\n?', '', response, flags=re.MULTILINE | re.IGNORECASE)
+    
+    # Clean up extra whitespace and empty lines
+    response = re.sub(r'\n\n\n+', '\n\n', response)
+    response = re.sub(r'\n\s*\n\s*\n', '\n\n', response)
+    response = response.strip()
+    
     return response
 
 
