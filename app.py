@@ -8,15 +8,15 @@ from io import BytesIO
 import re
 import os
 
-from config import APP_TITLE, APP_SUBTITLE, APP_DESCRIPTION
-from openrouter_client import get_client
+from backend.config import APP_TITLE, APP_SUBTITLE, APP_DESCRIPTION
+from backend.groq_client import get_client
 
 try:
-    from database import (
+    from backend.database import (
         init_database, seed_default_templates,
         create_project, get_projects, get_project, update_project, delete_project,
         create_conversation, get_conversations, get_conversation, update_conversation_title,
-        add_message, get_messages, save_schematic, get_schematics,
+        add_message, get_messages,
         get_templates, get_template
     )
     DB_AVAILABLE = True
@@ -34,19 +34,19 @@ st.set_page_config(
 
 st.markdown("""
 <style>
-    * { color: #1a1a1a !important; }
+    * { color: #ffffff !important; }
     
-    body { background-color: #ffffff !important; }
-    .main-content { background-color: #ffffff !important; }
+    body { background-color: #000000 !important; }
+    .main-content { background-color: #000000 !important; }
     
-    .stApp { background-color: #ffffff !important; }
+    .stApp { background-color: #000000 !important; }
     
     .main-header {
-        font-size: 3rem; font-weight: 800; color: #1E88E5 !important;
+        font-size: 3rem; font-weight: 800; color: #64B5F6 !important;
         margin: 20px 0 10px 0; text-align: center;
     }
     
-    .sub-header { font-size: 1.3rem; color: #555 !important; text-align: center; margin-bottom: 20px; font-weight: 500; }
+    .sub-header { font-size: 1.3rem; color: #b0b0b0 !important; text-align: center; margin-bottom: 20px; font-weight: 500; }
     
     .stButton>button { 
         background: linear-gradient(90deg, #1E88E5, #1565C0) !important; color: white !important; 
@@ -59,64 +59,73 @@ st.markdown("""
     }
     
     .response-box {
-        background: #ffffff !important; padding: 20px !important; 
+        background: #1a1a1a !important; padding: 20px !important; 
         border-radius: 8px; border-left: 5px solid #1E88E5; margin: 15px 0; 
-        box-shadow: 0 1px 3px rgba(0,0,0,0.1) !important; line-height: 1.8;
-        color: #1a1a1a !important;
+        box-shadow: 0 1px 3px rgba(255,255,255,0.1) !important; line-height: 1.8;
+        color: #ffffff !important;
     }
     
-    .response-box p { color: #1a1a1a !important; }
-    .response-box li { color: #1a1a1a !important; }
-    .response-box h1, .response-box h2, .response-box h3, .response-box h4 { color: #0D47A1 !important; }
+    .response-box p { color: #ffffff !important; }
+    .response-box li { color: #ffffff !important; }
+    .response-box h1, .response-box h2, .response-box h3, .response-box h4 { color: #64B5F6 !important; }
     
     div[data-testid="stChatMessage"] {
-        background: #f8f9fa !important; 
+        background: #1a1a1a !important; 
         border-radius: 8px !important; padding: 12px !important; margin: 8px 0 !important;
-        border-left: 3px solid #1E88E5; color: #1a1a1a !important;
+        border-left: 3px solid #1E88E5; color: #ffffff !important;
     }
     
-    div[data-testid="stChatMessage"] * { color: #1a1a1a !important; }
+    div[data-testid="stChatMessage"] * { color: #ffffff !important; }
     
-    h1 { color: #1E88E5 !important; font-size: 2.2rem !important; margin-top: 20px !important; font-weight: 700 !important; }
-    h2 { color: #0D47A1 !important; font-size: 1.8rem !important; margin-top: 18px !important; font-weight: 700 !important; }
-    h3 { color: #0D47A1 !important; font-size: 1.4rem !important; margin-top: 15px !important; font-weight: 700 !important; }
-    h4 { color: #1E88E5 !important; font-size: 1.1rem !important; font-weight: 700 !important; }
+    h1 { color: #64B5F6 !important; font-size: 2.2rem !important; margin-top: 20px !important; font-weight: 700 !important; }
+    h2 { color: #90CAF9 !important; font-size: 1.8rem !important; margin-top: 18px !important; font-weight: 700 !important; }
+    h3 { color: #90CAF9 !important; font-size: 1.4rem !important; margin-top: 15px !important; font-weight: 700 !important; }
+    h4 { color: #64B5F6 !important; font-size: 1.1rem !important; font-weight: 700 !important; }
     
-    p { color: #1a1a1a !important; font-size: 1rem !important; }
-    li { color: #1a1a1a !important; font-size: 1rem !important; }
+    p { color: #ffffff !important; font-size: 1rem !important; }
+    li { color: #ffffff !important; font-size: 1rem !important; }
     
-    .warning-box { background: #FFF3E0 !important; border-left: 5px solid #FF9800; padding: 16px; border-radius: 8px; color: #333 !important; }
-    .safety-box { background: #FFEBEE !important; border-left: 5px solid #F44336; padding: 16px; border-radius: 8px; color: #333 !important; }
-    .success-box { background: #E8F5E9 !important; border-left: 5px solid #4CAF50; padding: 16px; border-radius: 8px; color: #333 !important; }
+    .warning-box { background: #3d2f00 !important; border-left: 5px solid #FF9800; padding: 16px; border-radius: 8px; color: #ffffff !important; }
+    .safety-box { background: #3d1a1a !important; border-left: 5px solid #F44336; padding: 16px; border-radius: 8px; color: #ffffff !important; }
+    .success-box { background: #1a3d1a !important; border-left: 5px solid #4CAF50; padding: 16px; border-radius: 8px; color: #ffffff !important; }
     
     pre { 
-        background-color: #f5f5f5 !important; color: #1a1a1a !important; padding: 16px !important; 
-        border-radius: 6px; border: 1px solid #ddd; border-left: 4px solid #1E88E5; overflow-x: auto;
+        background-color: #1a1a1a !important; color: #ffffff !important; padding: 16px !important; 
+        border-radius: 6px; border: 1px solid #444; border-left: 4px solid #1E88E5; overflow-x: auto;
         margin: 10px 0;
     }
     
     code { 
-        background-color: #f0f0f0 !important; color: #d32f2f !important; 
+        background-color: #2a2a2a !important; color: #ff6b6b !important; 
         padding: 2px 6px; border-radius: 3px; font-family: 'Courier New', monospace; font-size: 0.95rem;
     }
     
     pre code {
-        background-color: transparent !important; color: #1a1a1a !important; padding: 0; border-radius: 0;
+        background-color: transparent !important; color: #ffffff !important; padding: 0; border-radius: 0;
     }
     
-    .stExpander { border: 1px solid #ddd; border-radius: 6px !important; }
+    .stExpander { border: 1px solid #444 !important; border-radius: 6px !important; background-color: #1a1a1a !important; }
     
-    a { color: #1E88E5 !important; text-decoration: none; font-weight: 600; }
-    a:hover { color: #0D47A1 !important; text-decoration: underline; }
+    a { color: #64B5F6 !important; text-decoration: none; font-weight: 600; }
+    a:hover { color: #90CAF9 !important; text-decoration: underline; }
     
-    [data-testid="stSidebar"] { background-color: #f8f9fa !important; }
-    .stSidebar [data-testid="stMarkdownContainer"] { color: #1a1a1a !important; }
-    [data-testid="stSidebar"] * { color: #1a1a1a !important; }
+    [data-testid="stSidebar"] { background-color: #1a1a1a !important; }
+    .stSidebar [data-testid="stMarkdownContainer"] { color: #ffffff !important; }
+    [data-testid="stSidebar"] * { color: #ffffff !important; }
     
-    table { border-collapse: collapse; width: 100%; margin: 20px 0; background-color: white; }
+    table { border-collapse: collapse; width: 100%; margin: 20px 0; background-color: #1a1a1a; }
     th { background: linear-gradient(90deg, #1E88E5, #1565C0) !important; color: white !important; padding: 12px; text-align: left; font-weight: 600; }
-    td { padding: 10px 12px; border-bottom: 1px solid #e0e0e0; color: #1a1a1a !important; background: white; }
-    tr:hover { background-color: #f5f7fa !important; }
+    td { padding: 10px 12px; border-bottom: 1px solid #444; color: #ffffff !important; background: #1a1a1a; }
+    tr:hover { background-color: #2a2a2a !important; }
+    
+    /* Streamlit input fields */
+    .stTextInput>div>div>input { background-color: #1a1a1a !important; color: #ffffff !important; }
+    .stSelectbox>div>div>select { background-color: #1a1a1a !important; color: #ffffff !important; }
+    .stTextArea>div>div>textarea { background-color: #1a1a1a !important; color: #ffffff !important; }
+    
+    /* Chat input */
+    [data-testid="stChatInput"] { background-color: #1a1a1a !important; }
+    [data-testid="stChatInput"] textarea { background-color: #1a1a1a !important; color: #ffffff !important; }
 </style>
 """, unsafe_allow_html=True)
 
@@ -154,11 +163,30 @@ def initialize_database():
 
 
 def parse_bom_from_response(response: str) -> list:
-    """Extract BOM items from response text."""
+    """Extract BOM items from response text, with more flexible parsing."""
     bom_items = []
     
-    bom_section = re.search(r'(?:BOM|Bill of Materials|Components?)[\s:]*\n(.*?)(?:\n\n|\n#|\n\*\*[A-Z]|$)', 
-                           response, re.IGNORECASE | re.DOTALL)
+    # Keywords that indicate procedural steps, not components
+    procedural_keywords = [
+        'identify', 'determine', 'connect', 'insert', 'complete', 'use', 'open',
+        'select', 'upload', 'test', 'operation', 'should', 'step', 'procedure',
+        'instructions', 'follow', 'make sure', 'ensure', 'place', 'attach', 'click',
+        'press', 'type', 'enter', 'navigate', 'go to', 'find', 'locate', 'check',
+        'verify', 'confirm', 'ensure that', 'make certain'
+    ]
+    
+    # Try to find a BOM section with more flexible matching
+    bom_patterns = [
+        r'(?:BOM|Bill of Materials|Components?|Parts? List|Materials? List|Required Components?)[\s:]*\n([\s\S]*?)(?=\n\n|\n#|\n\*\*[A-Z]|\n\*\*|$)',
+        r'(?:Here (?:is|are) (?:the )?(?:required )?(?:components|parts|materials):?)\s*\n([\s\S]*?)(?=\n\n|\n#|\n\*\*[A-Z]|\n\*\*|$)',
+        r'(?:You will need:?|Required:?|Components?:?|Parts?:?)\s*\n([\s\S]*?)(?=\n\n|\n#|\n\*\*[A-Z]|\n\*\*|$)'
+    ]
+    
+    bom_section = None
+    for pattern in bom_patterns:
+        bom_section = re.search(pattern, response, re.IGNORECASE)
+        if bom_section:
+            break
     
     if bom_section:
         lines = bom_section.group(1).strip().split('\n')
@@ -167,8 +195,27 @@ def parse_bom_from_response(response: str) -> list:
             if not line or line.startswith('#'):
                 continue
             
-            line = re.sub(r'^[-*•|\d.]+\s*', '', line)
+            # Remove list markers and numbering
+            line = re.sub(r'^[-\*•|\d.]+[\s)]*', '', line).strip()
             
+            # Skip if line contains procedural keywords (instructions, not components)
+            line_lower = line.lower()
+            if any(keyword in line_lower for keyword in procedural_keywords):
+                continue
+            
+            # Skip if line is too long (likely a description/instruction, not a component name)
+            if len(line) > 80:
+                continue
+            
+            # Skip if line contains colons followed by descriptions (e.g., "Component: description")
+            if ':' in line and len(line.split(':')) > 2:
+                continue
+            
+            # Try to extract quantity and component name
+            qty = 1
+            component = line
+            
+            # Pattern: "2x Resistor 10kΩ" or "Resistor 10kΩ x2"
             qty_match = re.search(r'(\d+)\s*[xX×]\s*(.+)', line)
             if qty_match:
                 qty = int(qty_match.group(1))
@@ -178,114 +225,163 @@ def parse_bom_from_response(response: str) -> list:
                 if qty_match:
                     component = qty_match.group(1).strip()
                     qty = int(qty_match.group(2))
-                else:
-                    qty = 1
-                    component = line
             
-            if component and len(component) > 2:
-                estimated_cost = estimate_component_cost(component)
-                bom_items.append({
-                    "component": component,
-                    "quantity": qty,
-                    "estimated_cost": estimated_cost
-                })
+            # Clean component name
+            component = re.sub(r'^(connect|insert|attach|use|place|get|buy)\s+', '', component, flags=re.IGNORECASE)
+            component = re.sub(r'\s+(to|on|in|with|for|the|a|an)\s+.*$', '', component, flags=re.IGNORECASE)
+            component = component.strip(' -:•*')
+            
+            # Only add if it looks like a component name
+            if component and len(component) > 2 and len(component) < 60:
+                # Expanded list of component-related terms
+                component_terms = [
+                    'arduino', 'raspberry pi', 'esp', 'nodemcu', 'wemos', 'stm32', 'pic', 'avr',
+                    'led', 'resistor', 'capacitor', 'inductor', 'transformer', 'diode', 'transistor',
+                    'mosfet', 'ic', 'opamp', 'sensor', 'motor', 'servo', 'stepper', 'solenoid',
+                    'relay', 'switch', 'button', 'potentiometer', 'trimmer', 'varistor', 'thermistor',
+                    'crystal', 'oscillator', 'crystal oscillator', 'xtal', 'resonator',
+                    'regulator', 'voltage regulator', 'ldo', 'buck', 'boost', 'buck-boost',
+                    'display', 'lcd', 'oled', 'tft', '7-segment', '16x2', '20x4',
+                    'battery', 'power supply', 'adapter', 'charger', 'bms', '18650',
+                    'wire', 'cable', 'connector', 'header', 'pin', 'socket', 'terminal', 'jumper',
+                    'breadboard', 'pcb', 'perfboard', 'stripboard', 'protoboard',
+                    'module', 'shield', 'hat', 'breakout', 'adapter', 'converter',
+                    'switch', 'button', 'keypad', 'joystick', 'rotary encoder', 'dip switch',
+                    'sensor', 'temperature', 'humidity', 'pressure', 'gas', 'proximity', 'ir', 'ultrasonic',
+                    'motor', 'servo', 'stepper', 'dc motor', 'ac motor', 'brushless', 'bldc',
+                    'relay', 'solid state relay', 'ssr', 'optoisolator', 'optocoupler',
+                    'power', 'supply', 'adapter', 'battery', 'solar panel', 'inverter',
+                    'ic', 'microcontroller', 'mcu', 'mpu', 'cpu', 'gpu', 'fpga', 'cpld', 'dsp',
+                    'memory', 'eeprom', 'flash', 'sd card', 'microsd', 'sram', 'dram',
+                    'wireless', 'wifi', 'bluetooth', 'ble', 'zigbee', 'lora', 'rf', 'nfc', 'rfid',
+                    'ethernet', 'usb', 'uart', 'i2c', 'spi', 'i2s', 'can', 'rs232', 'rs485',
+                    'adc', 'dac', 'pwm', 'timer', 'counter', 'rtc', 'watchdog', 'buzzer', 'speaker',
+                    'heatsink', 'fan', 'cooler', 'thermal pad', 'thermal paste'
+                ]
+                
+                # Also consider anything that looks like a part number
+                part_number_patterns = [
+                    r'[A-Z]{1,3}\d{2,5}[A-Z]?',  # ABC123, ABC123A
+                    r'[A-Z]{1,3}\d{2,5}[A-Z]?-\d+[A-Z]?',  # ABC123-45, ABC123-45A
+                    r'[A-Z]{3,6}\d{3,5}[A-Z]?',  # Longer prefix like MAX, TPS, LM
+                    r'\d{1,2}[A-Z]\d{2,3}[A-Z]?',  # 2N2222, 1N4148
+                    r'[A-Z]{2,3}\d{3,4}[A-Z]?',  # BC547, 2N3904
+                ]
+                
+                is_component = (
+                    any(term in component.lower() for term in component_terms) or
+                    any(re.search(pattern, component) for pattern in part_number_patterns) or
+                    len(component.split()) <= 4
+                )
+                
+                if is_component:
+                    estimated_cost = estimate_component_cost(component)
+                    bom_items.append({
+                        "component": component,
+                        "quantity": qty,
+                        "estimated_cost": estimated_cost
+                    })
     
     return bom_items
 
 
 def estimate_component_cost(component: str) -> float:
-    """Estimate cost for common components."""
+    """Estimate cost for common components in Indian Rupees (Rs) - Actual Indian market prices."""
     component_lower = component.lower()
     
+    # Actual Indian market prices (based on Robu.in, Amazon India, local electronics stores)
     cost_estimates = {
-        'resistor': 0.05,
-        'capacitor': 0.10,
-        'inductor': 0.25,
-        'led': 0.15,
-        'diode': 0.20,
-        'transistor': 0.30,
-        'mosfet': 0.80,
-        'arduino uno': 12.00,
-        'arduino nano': 8.00,
-        'arduino mega': 18.00,
-        'esp32': 8.00,
-        'esp8266': 5.00,
-        'raspberry pi': 35.00,
-        'raspberry pi pico': 4.00,
-        'stm32': 10.00,
-        'atmega': 3.00,
-        'voltage regulator': 0.50,
-        '7805': 0.40,
-        '7812': 0.40,
-        'lm317': 0.60,
-        'l298n': 4.00,
-        'l293d': 2.50,
-        'a4988': 2.00,
-        'drv8825': 3.00,
-        'relay': 1.50,
-        'motor': 5.00,
-        'servo': 4.00,
-        'stepper': 12.00,
-        'dht11': 2.00,
-        'dht22': 4.00,
-        'ds18b20': 2.50,
-        'bme280': 5.00,
-        'bmp280': 3.00,
-        'hc-sr04': 2.00,
-        'pir': 2.00,
-        'ldr': 0.20,
-        'potentiometer': 0.50,
-        'push button': 0.15,
-        'switch': 0.30,
-        'lcd 16x2': 5.00,
-        'oled': 6.00,
-        'display': 8.00,
-        'battery': 3.00,
-        'power supply': 10.00,
-        'breadboard': 4.00,
-        'pcb': 5.00,
-        'wire': 0.10,
-        'jumper': 0.05,
-        'header': 0.20,
-        'connector': 0.30,
-        'crystal': 0.40,
-        'oscillator': 0.80,
-        'op-amp': 0.50,
-        'lm358': 0.40,
-        'ne555': 0.35,
-        'ic': 1.00,
+        'resistor': 2.00,           # Rs 2 per piece (often sold in packs)
+        'capacitor': 3.00,           # Rs 3 per piece
+        'inductor': 15.00,           # Rs 15
+        'led': 3.00,                 # Rs 3 per LED (very cheap in India)
+        'diode': 5.00,               # Rs 5
+        'transistor': 8.00,          # Rs 8
+        'mosfet': 25.00,             # Rs 25
+        'arduino uno': 350.00,      # Rs 350 (clone boards are common and cheaper)
+        'arduino nano': 250.00,      # Rs 250
+        'arduino mega': 600.00,      # Rs 600
+        'esp32': 280.00,            # Rs 280
+        'esp8266': 180.00,          # Rs 180
+        'raspberry pi': 3500.00,     # Rs 3500
+        'raspberry pi pico': 250.00, # Rs 250
+        'stm32': 400.00,            # Rs 400
+        'atmega': 150.00,           # Rs 150
+        'voltage regulator': 15.00, # Rs 15
+        '7805': 12.00,              # Rs 12
+        '7812': 12.00,              # Rs 12
+        'lm317': 18.00,             # Rs 18
+        'l298n': 180.00,            # Rs 180
+        'l293d': 120.00,            # Rs 120
+        'a4988': 100.00,            # Rs 100
+        'drv8825': 150.00,          # Rs 150
+        'relay': 80.00,             # Rs 80
+        'motor': 200.00,            # Rs 200
+        'servo': 180.00,            # Rs 180
+        'stepper': 600.00,          # Rs 600
+        'dht11': 80.00,             # Rs 80
+        'dht22': 180.00,            # Rs 180
+        'ds18b20': 120.00,          # Rs 120
+        'bme280': 280.00,           # Rs 280
+        'bmp280': 150.00,           # Rs 150
+        'hc-sr04': 80.00,           # Rs 80
+        'pir': 100.00,              # Rs 100
+        'ldr': 5.00,                # Rs 5
+        'potentiometer': 15.00,     # Rs 15
+        'push button': 3.00,        # Rs 3
+        'switch': 8.00,              # Rs 8
+        'lcd 16x2': 200.00,         # Rs 200
+        'oled': 280.00,             # Rs 280
+        'display': 350.00,          # Rs 350
+        'battery': 150.00,          # Rs 150
+        'power supply': 400.00,      # Rs 400
+        'breadboard': 120.00,       # Rs 120
+        'pcb': 200.00,              # Rs 200
+        'wire': 2.00,               # Rs 2 per wire
+        'jumper': 1.00,              # Rs 1 per jumper wire (sold in packs)
+        'header': 8.00,              # Rs 8
+        'connector': 12.00,         # Rs 12
+        'crystal': 10.00,           # Rs 10
+        'oscillator': 25.00,        # Rs 25
+        'op-amp': 15.00,           # Rs 15
+        'lm358': 12.00,            # Rs 12
+        'ne555': 8.00,             # Rs 8
+        'ic': 30.00,               # Rs 30
     }
     
     for key, cost in cost_estimates.items():
         if key in component_lower:
             return cost
     
-    return 1.00
+    return 50.00  # Default price in Rs
 
 
 def display_bom_table(bom_items: list):
-    """Display BOM with cost estimates."""
+    """Display Components table with prices in Indian Rupees."""
     if not bom_items:
         return
     
-    st.markdown("### Bill of Materials (Estimated Costs)")
-    
+        
     total_cost = 0
     table_data = []
     
     for item in bom_items:
         line_total = item['quantity'] * item['estimated_cost']
         total_cost += line_total
+        
+        # Show quantity if more than 1, otherwise just show component name
+        component_name = item['component']
+        if item['quantity'] > 1:
+            component_name = f"{item['component']} (x{item['quantity']})"
+        
         table_data.append({
-            "Component": item['component'],
-            "Qty": item['quantity'],
-            "Unit Cost ($)": f"${item['estimated_cost']:.2f}",
-            "Line Total ($)": f"${line_total:.2f}"
+            "Component": component_name,
+            "Price (Rs)": f"Rs {line_total:.2f}"
         })
     
     st.table(table_data)
-    st.markdown(f"**Estimated Total Cost: ${total_cost:.2f}**")
-    st.caption("Note: Prices are estimates and may vary by supplier and location.")
+    st.markdown(f"**Total Cost: Rs {total_cost:.2f}**")
+    st.caption("Note: Prices are estimates in Indian Rupees and may vary by supplier and location.")
 
 
 def parse_and_display_response(response: str, save_to_db: bool = False, 
@@ -298,7 +394,7 @@ def parse_and_display_response(response: str, save_to_db: bool = False,
     
     bom_items = parse_bom_from_response(response)
     if bom_items:
-        st.markdown('<h3 style="color: #1E88E5; margin-top: 20px;">💰 Bill of Materials (BOM)</h3>', unsafe_allow_html=True)
+        st.markdown('<h3 style="color: #64B5F6; margin-top: 20px;">💰 Bill of Materials</h3>', unsafe_allow_html=True)
         display_bom_table(bom_items)
 
 
@@ -484,7 +580,7 @@ def render_sidebar():
         st.divider()
         
         if not st.session_state.client.is_configured():
-            st.error("API key not configured. Please add OPENROUTER_API_KEY to secrets.")
+            st.error("API key not configured. Please add GROQ_API_KEY to your .env file.")
         else:
             st.success("API Connected")
         

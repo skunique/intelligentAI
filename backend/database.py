@@ -1,7 +1,4 @@
-"""
-Database module for INTELLICT AI
-Handles PostgreSQL database connections and operations for persistent storage.
-"""
+"""Database module for INTELLICT AI (backend)."""
 
 import os
 import json
@@ -57,18 +54,6 @@ def init_database():
                     conversation_id INTEGER REFERENCES conversations(id) ON DELETE CASCADE,
                     role VARCHAR(20) NOT NULL,
                     content TEXT NOT NULL,
-                    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-                )
-            """)
-            
-            cur.execute("""
-                CREATE TABLE IF NOT EXISTS schematics (
-                    id SERIAL PRIMARY KEY,
-                    conversation_id INTEGER REFERENCES conversations(id) ON DELETE CASCADE,
-                    message_id INTEGER REFERENCES messages(id) ON DELETE CASCADE,
-                    schemdraw_code TEXT,
-                    image_data BYTEA,
-                    image_format VARCHAR(10) DEFAULT 'png',
                     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
                 )
             """)
@@ -227,46 +212,6 @@ def get_messages(conversation_id: int) -> List[Dict[str, Any]]:
             return [dict(row) for row in cur.fetchall()]
 
 
-def save_schematic(conversation_id: int, message_id: int, schemdraw_code: str, 
-                   image_data: bytes, image_format: str = 'png') -> int:
-    """Save a generated schematic."""
-    with get_db_connection() as conn:
-        with conn.cursor() as cur:
-            cur.execute(
-                """INSERT INTO schematics 
-                   (conversation_id, message_id, schemdraw_code, image_data, image_format) 
-                   VALUES (%s, %s, %s, %s, %s) RETURNING id""",
-                (conversation_id, message_id, schemdraw_code, 
-                 psycopg2.Binary(image_data), image_format)
-            )
-            schematic_id = cur.fetchone()[0]
-            conn.commit()
-            return schematic_id
-
-
-def get_schematics(conversation_id: int) -> List[Dict[str, Any]]:
-    """Get all schematics for a conversation."""
-    with get_db_connection() as conn:
-        with conn.cursor(cursor_factory=RealDictCursor) as cur:
-            cur.execute(
-                "SELECT id, conversation_id, message_id, schemdraw_code, image_format, created_at FROM schematics WHERE conversation_id = %s ORDER BY created_at DESC",
-                (conversation_id,)
-            )
-            return [dict(row) for row in cur.fetchall()]
-
-
-def get_schematic_image(schematic_id: int) -> Optional[bytes]:
-    """Get schematic image data."""
-    with get_db_connection() as conn:
-        with conn.cursor() as cur:
-            cur.execute(
-                "SELECT image_data FROM schematics WHERE id = %s",
-                (schematic_id,)
-            )
-            row = cur.fetchone()
-            return bytes(row[0]) if row else None
-
-
 def create_template(name: str, category: str, description: str, 
                    prompt_template: str, icon: str = "🔧") -> int:
     """Create a project template."""
@@ -414,3 +359,5 @@ def seed_default_templates():
                          template["icon"])
                     )
                 conn.commit()
+
+
